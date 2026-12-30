@@ -1,5 +1,5 @@
 from __future__ import annotations
-from compliance import is_eligible
+from active_universe import is_active_eligible
 
 import argparse
 import io
@@ -98,7 +98,7 @@ def main():
     if not 0<=args.request_delay<=60:raise ValueError("request-delay must be between 0 and 60 seconds")
     s3=make_s3_client(); bucket=os.environ["R2_BUCKET_NAME"]
     if args.snapshot_date=="current":args.snapshot_date=str(read_json(s3,bucket,"universe/current.json")["snapshot_date"])
-    membership=read_json(s3,bucket,f"universe/membership/{args.snapshot_date}.json")["records"]; confirmed={str(row["security_id"]):row for row in membership if is_eligible(row)}
+    membership=read_json(s3,bucket,f"universe/membership/{args.snapshot_date}.json")["records"]; confirmed={str(row["security_id"]):row for row in membership if is_active_eligible(row)}
     parquet_ids={key.removeprefix(HISTORY_PREFIX).removesuffix(".parquet") for key in list_keys(s3,bucket,HISTORY_PREFIX) if key.endswith(".parquet")}; operational_ids=sorted(set(confirmed)&parquet_ids); missing_ids=set(confirmed)-parquet_ids; reviewed_no_retry_ids=sorted(sid for sid in missing_ids if sid in lifecycle_records()); unavailable_ids=sorted(missing_ids-set(reviewed_no_retry_ids)); acquisition_date=datetime.now(UTC).date()
     rolling_frames=[]; new_rows=[]; details=[]; failures=[]; updated_histories=0; histories={}; candidates=[]
     for security_id in operational_ids:
