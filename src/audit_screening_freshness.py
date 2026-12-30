@@ -59,6 +59,33 @@ def records_from(payload: dict[str, Any], snapshot: str, label: str) -> list[dic
     return records
 
 
+def pointer_count_diagnostic(pointer: dict[str, Any], active_count: int) -> dict[str, Any]:
+    """Validate versioned active counts; report legacy ambiguous counts without blocking."""
+    if "active_compliant_count" in pointer:
+        pointer_count = pointer["active_compliant_count"]
+        if type(pointer_count) is not int or pointer_count < 0:
+            raise ValueError("Active pointer has invalid active_compliant_count")
+        if pointer_count != active_count:
+            raise ValueError("Active pointer active_compliant_count differs from filtered membership")
+        return {
+            "active_pointer_count": pointer_count,
+            "active_pointer_count_source": "active_compliant_count",
+            "active_pointer_count_matches": True,
+        }
+
+    legacy_count = pointer.get("confirmed_compliant")
+    matches = type(legacy_count) is int and legacy_count == active_count
+    return {
+        "active_pointer_count": legacy_count,
+        "active_pointer_count_source": "legacy_confirmed_compliant",
+        "active_pointer_count_matches": matches,
+        "active_pointer_count_warning": (
+            None if matches else
+            "Legacy pointer count is absent or uses an unversioned definition; filtered membership is authoritative"
+        ),
+    }
+
+
 def build_report(membership: dict[str, Any], master: dict[str, Any], snapshot: str,
                  now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now(UTC)
@@ -118,8 +145,8 @@ def main() -> None:
     membership = read_json(s3, bucket, f"universe/membership/{snapshot}.json")
     master = read_json(s3, bucket, f"universe/security_master/{snapshot}.json")
     report = build_report(membership, master, snapshot)
-    if current.get("snapshot_date") == snapshot and current.get("confirmed_compliant") != report["confirmed_compliant"]:
-        raise ValueError("Active pointer and membership counts differ")
+    if current.get("snapshot_date") == snapshot:
+        report.update(pointer_count_diagnostic(current, report["confirmed_compliant"]))
     if read_json(s3, bucket, "universe/current.json").get("snapshot_date") != snapshot:
         raise ValueError("Active snapshot changed; retry after universe update completes")
     body = json.dumps(report, indent=2).encode()

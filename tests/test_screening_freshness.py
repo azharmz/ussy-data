@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from audit_screening_freshness import build_report, classify
+from audit_screening_freshness import build_report, classify, pointer_count_diagnostic
 
 
 class FreshnessTests(unittest.TestCase):
@@ -61,6 +61,22 @@ class FreshnessTests(unittest.TestCase):
         master["snapshot_date"] = "2026-08-27"
         with self.assertRaises(ValueError):
             build_report(membership, master, "2026-08-28")
+
+    def test_legacy_pointer_count_mismatch_is_reported_not_fatal(self):
+        diagnostic = pointer_count_diagnostic({"confirmed_compliant": 100}, 96)
+        self.assertFalse(diagnostic["active_pointer_count_matches"])
+        self.assertEqual(diagnostic["active_pointer_count_source"], "legacy_confirmed_compliant")
+        self.assertIn("Legacy pointer count", diagnostic["active_pointer_count_warning"])
+
+    def test_versioned_active_pointer_count_must_match(self):
+        diagnostic = pointer_count_diagnostic({"active_compliant_count": 96}, 96)
+        self.assertTrue(diagnostic["active_pointer_count_matches"])
+        with self.assertRaises(ValueError):
+            pointer_count_diagnostic({"active_compliant_count": 100}, 96)
+
+    def test_invalid_versioned_pointer_count_rejected(self):
+        with self.assertRaises(ValueError):
+            pointer_count_diagnostic({"active_compliant_count": "96"}, 96)
 
 
 if __name__ == "__main__":
