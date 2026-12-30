@@ -1,5 +1,5 @@
 from __future__ import annotations
-from compliance import is_eligible
+from active_universe import is_active_eligible
 
 import argparse
 import io
@@ -76,7 +76,7 @@ def main() -> None:
     confirmed = {
         str(row["security_id"]): row
         for row in membership
-        if is_eligible(row)
+        if is_active_eligible(row)
     }
     parquet_ids = {
         key.removeprefix("backtest/ohlcv/").removesuffix(".parquet")
