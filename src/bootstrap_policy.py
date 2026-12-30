@@ -7,7 +7,7 @@ import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from compliance import is_eligible
+from active_universe import is_active_eligible
 
 
 def select_candidates(plan, membership, snapshot):
@@ -27,7 +27,7 @@ def select_candidates(plan, membership, snapshot):
     selected, excluded = [], []
     for row in candidates:
         current = by_id.get(str(row['security_id']))
-        if current is None or not is_eligible(current):
+        if current is None or not is_active_eligible(current):
             excluded.append(row)
         else:
             selected.append(current)
