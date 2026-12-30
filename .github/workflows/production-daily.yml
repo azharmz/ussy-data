@@ -1,6 +1,20 @@
 name: Production daily OHLCV
 
 on:
+  push:
+    paths:
+      - "config/active-universe-exclusions.json"
+      - "src/active_universe.py"
+      - "src/update_universe.py"
+      - "src/bootstrap_ohlcv.py"
+      - "src/build_rolling.py"
+      - "src/update_production.py"
+      - "src/export_ready.py"
+      - "src/bootstrap_policy.py"
+      - "src/audit_screening_freshness.py"
+      - "src/audit_universe_freshness.py"
+      - "tests/test_active_universe.py"
+      - ".github/workflows/production-daily.yml"
   workflow_dispatch:
     inputs:
       snapshot_date:
