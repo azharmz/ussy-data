@@ -1,6 +1,6 @@
 """Publish a ready-only rolling dataset in the private R2 bucket."""
 from __future__ import annotations
-from compliance import is_eligible
+from active_universe import is_active_eligible
 import hashlib
 import io
 import json
@@ -46,7 +46,7 @@ def select_ready_ids(readiness, membership, snapshot):
     records = membership.get("records")
     if not isinstance(records, list) or membership.get("count") != len(records):
         raise ValueError("Invalid membership records/count")
-    compliant = {str(row["security_id"]) for row in records if is_eligible(row)}
+    compliant = {str(row["security_id"]) for row in records if is_active_eligible(row)}
     ids = readiness.get("ready_security_ids")
     if not isinstance(ids, list) or not all(isinstance(s, str) and s for s in ids):
         raise ValueError("Invalid ready_security_ids")
