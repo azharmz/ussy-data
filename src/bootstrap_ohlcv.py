@@ -1,5 +1,5 @@
 from __future__ import annotations
-from compliance import is_eligible
+from active_universe import is_active_eligible
 from provider_symbols import yahoo_symbol
 
 import argparse
@@ -66,7 +66,7 @@ def load_membership(s3, bucket: str, snapshot_date: str) -> list[dict[str, Any]]
     for index, record in enumerate(records):
         if not required.issubset(record) or not all(record.get(field) for field in required): raise ValueError(f"Membership record {index} lacks security_id or ticker")
     source_count = len(records)
-    records = [record for record in records if is_eligible(record)]
+    records = [record for record in records if is_active_eligible(record)]
     LOG.info("Conservative compliance filter retained %s of %s membership records", len(records), source_count)
     records.sort(key=lambda row: (str(row["security_id"]), str(row["ticker"])))
     return records
