@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "as_of_date": "2026-12-30",
+  "description": "User-directed active-universe exclusions. Excluded securities are omitted from operational acquisition, rolling, and READY outputs; source compliance labels and historical OHLCV are preserved.",
+  "records": [
+    {
+      "security_id": "KYG4149Y1026",
+      "ticker": "TGHL",
+      "effective_date": "2026-12-30",
+      "reason": "User-directed exclusion after review of low-priced/high-risk profile",
+      "preserve_historical_data": true
+    },
+    {
+      "security_id": "KYG8274W1042",
+      "ticker": "SOS",
+      "effective_date": "2026-12-30",
+      "reason": "User-directed exclusion after review of low-priced/high-risk profile",
+      "preserve_historical_data": true
+    },
+    {
+      "security_id": "US47737L3024",
+      "ticker": "JZ",
+      "effective_date": "2026-12-30",
+      "reason": "User-directed exclusion after review of low-priced/high-risk profile",
+      "preserve_historical_data": true
+    },
+    {
+      "security_id": "VGG9888Q1110",
+      "ticker": "YFOR",
+      "effective_date": "2026-12-30",
+      "reason": "User-directed exclusion after review of low-priced/high-risk profile",
+      "preserve_historical_data": true
+    }
+  ]
+}
