@@ -130,7 +130,10 @@ def main() -> None:
     new_pointer = {
         "updated_at": datetime.now(UTC).isoformat(),
         "snapshot_date": snapshot_date,
-        "confirmed_compliant": len(current),
+        # Keep the raw source count separate from the operational active universe.
+        "source_membership_count": payloads["membership"]["count"],
+        "active_compliant_count": len(current),
+        "confirmed_compliant": len(current),  # Backward-compatible alias: active count.
         "membership_key": destinations["membership"],
         "security_master_key": destinations["security_master"],
         "raw_snapshot_key": destinations["snapshot"],
