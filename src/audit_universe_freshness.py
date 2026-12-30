@@ -8,7 +8,8 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from compliance import POLICY, is_eligible
+from compliance import POLICY
+from active_universe import is_active_eligible
 
 REFERENCE = 'production/ready/runs/78808fe06fba4ae4b48162340ab066ca.parquet'
 REFERENCE_SHA = 'ef49e66c4750b4b0ea47af233c08a033d31ca3356731f11951ac30764e98daa4'
@@ -80,7 +81,7 @@ def main():
         current = document('universe/current.json')
         snapshot = current['snapshot_date']
         membership = document(f'universe/membership/{snapshot}.json')
-        members = [r for r in membership['records'] if is_eligible(r)]
+        members = [r for r in membership['records'] if is_active_eligible(r)]
         if len({r['security_id'] for r in members}) != len(members):
             raise ValueError('Duplicate eligible membership IDs')
         readiness = document('production/rolling/readiness.json')
